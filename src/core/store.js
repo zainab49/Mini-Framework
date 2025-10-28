@@ -45,9 +45,12 @@ export const createStore = (initialState = {}, reducer) => {
       return state;
     }
 
-    const prepared = isObject(nextState) ? freezeState(nextState) : nextState;
-    if (!shallowEqual(prepared, state)) {
-      state = prepared;
+    if (!isObject(nextState)) {
+      throw new Error('Store state must be a plain object.');
+    }
+
+    if (!shallowEqual(nextState, state)) {
+      state = freezeState(nextState);
       notify();
     }
 
