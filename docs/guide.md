@@ -1,11 +1,11 @@
-# Mini Framework Documentation
+# Mini Framework Beginner Guide
 
-Welcome! This guide walks you from an empty page to a small app so you can SEE and FEEL how the framework works. Follow the steps in order, copy the snippets, and you’ll have something running quickly.
+Welcome! This guide walks you from an empty page to a small app so you can SEE and FEEL how the framework works. Follow the steps in order, copy the snippets, and you'll have something running quickly.
 
 ## 1. Before You Start
 - **Prereqs:** Basic JavaScript + DOM knowledge, `npm install` already done.
-- **Files we’ll touch:** `index.html` with a `<div id="app"></div>`, `main.js` that will import the framework.
-- **Import all helpers:**  
+- **Files we'll touch:** `index.html` with a `<div id="app"></div>`, `main.js` that will import the framework.
+- **Import all helpers:**
   ```javascript
   import {
     h,
@@ -18,9 +18,10 @@ Welcome! This guide walks you from an empty page to a small app so you can SEE a
     createRouterView,
     createLinkComponent,
   } from './src/index.js';
-2. Your First Render (“Hello, Mini Framework!”)
-javascript
+  ```
 
+## 2. Your First Render ("Hello, Mini Framework!")
+```javascript
 const helloCard = h(
   'div',
   { className: 'card' },
@@ -29,13 +30,13 @@ const helloCard = h(
 );
 
 render(helloCard, document.querySelector('#app'));
-h creates a virtual node, and render turns it into real DOM inside #app.
+```
+`h` creates a virtual node, and `render` turns it into real DOM inside `#app`.
 
-3. Grouping UI with Components
-Stateless function components return h(...) trees.
+## 3. Grouping UI with Components
+Stateless function components return `h(...)` trees.
 
-javascript
-
+```javascript
 const Avatar = ({ name }) =>
   h(
     'div',
@@ -65,13 +66,13 @@ render(
   }),
   document.querySelector('#app')
 );
-Arrays of children are flattened automatically; key helps the diffing algorithm keep the right DOM node paired to the right data.
+```
+Arrays of children are flattened automatically; `key` helps the diffing algorithm keep the right DOM node paired to the right data.
 
-4. Styling and Attributes
-All attributes live in the second argument of h(tag, props, …children).
+## 4. Styling and Attributes
+All attributes live in the second argument of `h(tag, props, ...children)`.
 
-javascript
-
+```javascript
 const banner = h(
   'div',
   {
@@ -83,13 +84,13 @@ const banner = h(
   },
   'Welcome!'
 );
-Use camelCase for DOM properties (className, onClick) and plain strings for HTML attributes.
+```
+Use camelCase for DOM properties (`className`, `onClick`) and plain strings for HTML attributes.
 
-5. Handling Events
-Events use on<EventName> props.
+## 5. Handling Events
+Events use `on<EventName>` props.
 
-javascript
-
+```javascript
 const ClickCounter = ({ count, onIncrement }) =>
   h(
     'button',
@@ -99,11 +100,11 @@ const ClickCounter = ({ count, onIncrement }) =>
     },
     `Clicked ${count} times`
   );
-The framework installs one delegated listener at the root; you never call addEventListener.
+```
+The framework installs one delegated listener at the root; you never call `addEventListener`.
 
-6. Local State with Class Components
-javascript
-
+## 6. Local State with Class Components
+```javascript
 class Toggle extends Component {
   initialState() {
     return { on: false };
@@ -123,11 +124,11 @@ class Toggle extends Component {
 }
 
 createApp(Toggle).mount('#app');
-setState schedules a re-render; only the changed DOM is updated.
+```
+`setState` schedules a re-render; only the changed DOM is updated.
 
-7. Shared State with createStore
-javascript
-
+## 7. Shared State with `createStore`
+```javascript
 const store = createStore({ count: 0 });
 const actions = {
   increment: () => store.setState((state) => ({ count: state.count + 1 })),
@@ -142,11 +143,11 @@ const Counter = connect(
 );
 
 createApp(Counter).mount('#app');
-connect subscribes to the store; only changed slices trigger renders.
+```
+`connect` subscribes to the store; only changed slices trigger renders.
 
-8. Adding Routing
-javascript
-
+## 8. Adding Routing
+```javascript
 const router = createRouter({
   mode: 'history',
   routes: [
@@ -173,16 +174,20 @@ const App = () =>
 
 router.start();
 createApp(App).mount('#app');
-Link updates the URL; RouterView renders whichever component matches the path.
+```
+`Link` updates the URL; `RouterView` renders whichever component matches the path.
 
-9. How Everything Stays Fast
-Virtual DOM diffing compares new trees to previous ones for minimal DOM updates.
-Event delegation keeps one listener per event type and dispatches by walking the DOM tree.
-Immutable-ish state freezes snapshots and uses shallow comparisons to spot changes quickly.
-Component boundaries localize updates to a single subtree.
-URL synchronization binds router events to the virtual DOM so navigation stays in sync.
-10. Next Steps
-Build a tiny Todo list with a shared store.
-Add routing for /completed vs /all.
-Write your own effect helper (logging, analytics) using Component.
+## 9. How Everything Stays Fast
+- **Virtual DOM diffing** compares new trees to previous ones for minimal DOM updates.
+- **Event delegation** keeps one listener per event type and dispatches by walking the DOM tree.
+- **Immutable-ish state** freezes snapshots and uses shallow comparisons to spot changes quickly.
+- **Component boundaries** localize updates to a single subtree.
+- **URL synchronization** binds router events to the virtual DOM so navigation stays in sync.
+
+## 10. Next Steps
+1. Build a tiny Todo list with a shared store.
+2. Add routing for `/completed` vs `/all`.
+3. Write your own effect helper (logging, analytics) using `Component`.
+
 Keep experimenting! The framework does the bookkeeping so you can focus on describing the UI you want.
+
