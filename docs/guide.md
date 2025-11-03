@@ -1,53 +1,41 @@
 # Mini Framework Documentation
 
-This guide explains the core ideas behind the framework and shows how to build interfaces with it from scratch. By the end, you should be able to create elements, hand wire events, nest layouts, and understand why the system behaves the way it does.
+Welcome! This guide walks you from an empty page to a small app so you can SEE and FEEL how the framework works. Follow the steps in order, copy the snippets, and you’ll have something running quickly.
 
-## Feature Overview
+## 1. Before You Start
+- **Prereqs:** Basic JavaScript + DOM knowledge, `npm install` already done.
+- **Files we’ll touch:** `index.html` with a `<div id="app"></div>`, `main.js` that will import the framework.
+- **Import all helpers:**  
+  ```javascript
+  import {
+    h,
+    render,
+    createApp,
+    Component,
+    createStore,
+    connect,
+    createRouter,
+    createRouterView,
+    createLinkComponent,
+  } from './src/index.js';
+2. Your First Render (“Hello, Mini Framework!”)
+javascript
 
-- **Virtual DOM renderer** – describe the UI with `h(type, props, ...children)` and let the reconciler apply minimal DOM mutations.
-- **Components** – write stateless functions or extend `Component` for local state and lifecycle-style updates via `setState`.
-- **Event delegation** – declare events with `onClick`, `onInput`, etc.; a single event manager handles wiring and cleanup.
-- **State management** – `createStore` exposes predictable `getState`, `setState`, `dispatch`, and `connect` helpers for shared data.
-- **Routing** – map URLs to components using `createRouter`, render matches with `createRouterView`, and navigate with `createLinkComponent`.
-
-Remember to import everything from `src/index.js`:
-
-```javascript
-import {
-  h,
-  render,
-  createApp,
-  Component,
-  createStore,
-  connect,
-  createRouter,
-  createRouterView,
-  createLinkComponent,
-} from './src/index.js';
-```
-
-## Creating an Element
-
-Use the `h` helper to describe DOM nodes. The first argument is the tag name (or a component), the second is a props object, followed by any number of children.
-
-```javascript
 const helloCard = h(
   'div',
   { className: 'card' },
   h('h2', {}, 'Hello there!'),
-  h('p', {}, 'This element was produced with the virtual DOM helper.')
+  h('p', {}, 'This UI was created with the virtual DOM helper.')
 );
 
 render(helloCard, document.querySelector('#app'));
-```
+h creates a virtual node, and render turns it into real DOM inside #app.
 
-When `render` runs, the framework turns the virtual tree into real DOM nodes inside `#app`.
+3. Grouping UI with Components
+Stateless function components return h(...) trees.
 
-## Nesting Elements
+javascript
 
-Children can be other calls to `h`, arrays, or component functions. This makes it easy to create reusable pieces.
-
-```javascript
 const Avatar = ({ name }) =>
   h(
     'div',
@@ -67,31 +55,41 @@ const TeamList = ({ members }) =>
       members.map((member) => h(Avatar, { key: member.id, name: member.name }))
     )
   );
-```
 
-Because children are arrays here, the renderer flattens them and keeps their order. Keys help the diffing algorithm understand which child corresponds to which DOM node during updates.
+render(
+  h(TeamList, {
+    members: [
+      { id: 1, name: 'Ada' },
+      { id: 2, name: 'Grace' },
+    ],
+  }),
+  document.querySelector('#app')
+);
+Arrays of children are flattened automatically; key helps the diffing algorithm keep the right DOM node paired to the right data.
 
-## Adding Attributes
+4. Styling and Attributes
+All attributes live in the second argument of h(tag, props, …children).
 
-Pass attributes through the props object. Use `className` for CSS classes, camelCase for DOM properties, and plain strings for HTML attributes.
+javascript
 
-```javascript
-const banner = h('div', {
-  id: 'welcome-banner',
-  className: 'banner hero',
-  role: 'status',
-  'aria-live': 'polite',
-  style: { padding: '12px', background: '#eef3ff' },
-}, 'Welcome!');
-```
+const banner = h(
+  'div',
+  {
+    id: 'welcome-banner',
+    className: 'banner hero',
+    role: 'status',
+    'aria-live': 'polite',
+    style: { padding: '12px', background: '#eef3ff' },
+  },
+  'Welcome!'
+);
+Use camelCase for DOM properties (className, onClick) and plain strings for HTML attributes.
 
-The renderer decides whether to assign through properties or attributes, and it keeps styles in sync by patching individual values instead of replacing the whole `style` string.
+5. Handling Events
+Events use on<EventName> props.
 
-## Creating an Event
+javascript
 
-Events are declared with `on<EventName>` props. Behind the scenes the event manager attaches a single listener to the mount root and dispatches to matching nodes, so you never call `addEventListener` directly.
-
-```javascript
 const ClickCounter = ({ count, onIncrement }) =>
   h(
     'button',
@@ -101,15 +99,11 @@ const ClickCounter = ({ count, onIncrement }) =>
     },
     `Clicked ${count} times`
   );
-```
+The framework installs one delegated listener at the root; you never call addEventListener.
 
-If you need to trigger the handler manually (for tests, for example), use `eventManager.trigger(domNode, 'click', detail)`.
+6. Local State with Class Components
+javascript
 
-## Handling Component State
-
-Extend `Component` when you need local state or lifecycle-style behavior.
-
-```javascript
 class Toggle extends Component {
   initialState() {
     return { on: false };
@@ -127,17 +121,14 @@ class Toggle extends Component {
     );
   }
 }
-```
 
-`setState` merges your partial update and asks the renderer to diff the component again. Because the renderer batches through the root container, only the changed DOM nodes are touched.
+createApp(Toggle).mount('#app');
+setState schedules a re-render; only the changed DOM is updated.
 
-## Working with the Global Store
+7. Shared State with createStore
+javascript
 
-The store keeps shared data in one place. Subscribe components with `connect`.
-
-```javascript
 const store = createStore({ count: 0 });
-
 const actions = {
   increment: () => store.setState((state) => ({ count: state.count + 1 })),
 };
@@ -147,21 +138,15 @@ const Counter = connect(
   (state) => ({ count: state.count }),
   () => actions
 )(({ count, increment }) =>
-  h(
-    'button',
-    { className: 'btn', onClick: increment },
-    `Count: ${count}`
-  )
+  h('button', { className: 'btn', onClick: increment }, `Count: ${count}`)
 );
-```
 
-Every time the store changes, connected components receive the latest slice and re-render if the mapped props changed.
+createApp(Counter).mount('#app');
+connect subscribes to the store; only changed slices trigger renders.
 
-## Routing Basics
+8. Adding Routing
+javascript
 
-Use the router to synchronize URLs with components.
-
-```javascript
 const router = createRouter({
   mode: 'history',
   routes: [
@@ -177,7 +162,9 @@ const App = () =>
   h(
     'div',
     {},
-    h('nav', {},
+    h(
+      'nav',
+      {},
       h(Link, { to: '/' }, 'Home'),
       h(Link, { to: '/about' }, 'About')
     ),
@@ -186,16 +173,16 @@ const App = () =>
 
 router.start();
 createApp(App).mount('#app');
-```
+Link updates the URL; RouterView renders whichever component matches the path.
 
-Navigation is declarative: clicking a `<Link>` updates the URL, the router matches the new path, and `RouterView` re-renders with the appropriate component.
-
-## Why It Works
-
-1. **Virtual DOM diffing** – Each render call produces a lightweight tree. The renderer compares the new tree to the previous one, finds the minimal set of changes, and applies them to the real DOM. This keeps updates fast and predictable.
-2. **Event delegation** – Instead of registering many listeners, the event manager keeps one listener per event type on the root container and walks up the DOM tree until it finds a node with a matching handler. That lowers memory usage and simplifies cleanup.
-3. **Immutable-ish state** – The store freezes state snapshots and performs shallow comparisons. By discouraging mutation, it can quickly detect when re-renders are necessary.
-4. **Component boundaries** – Components wrap both render logic and state transitions. When a component updates, the renderer knows exactly which subtree to reconcile.
-5. **URL synchronization** – The router watches history or hash changes, parses the path, and notifies subscribers. Because route transitions also go through the virtual DOM, the UI stays consistent with navigation actions.
-
-Together these ideas allow you to build interactive interfaces without manual DOM manipulation or ad-hoc event plumbing. Focus on describing the desired UI and the framework handles the rest.
+9. How Everything Stays Fast
+Virtual DOM diffing compares new trees to previous ones for minimal DOM updates.
+Event delegation keeps one listener per event type and dispatches by walking the DOM tree.
+Immutable-ish state freezes snapshots and uses shallow comparisons to spot changes quickly.
+Component boundaries localize updates to a single subtree.
+URL synchronization binds router events to the virtual DOM so navigation stays in sync.
+10. Next Steps
+Build a tiny Todo list with a shared store.
+Add routing for /completed vs /all.
+Write your own effect helper (logging, analytics) using Component.
+Keep experimenting! The framework does the bookkeeping so you can focus on describing the UI you want.

@@ -1,3 +1,4 @@
+// Centralized event delegation layer so we only bind one handler per event type.
 let idCounter = 0;
 
 const defaultRoot = () => {
@@ -79,6 +80,7 @@ export class EventManager {
       }
     };
 
+    // Lazily attach a delegated listener that walks up to find matching handlers.
     this.root.addEventListener(normalizedName, listener);
     this.boundEvents.set(normalizedName, { listener });
   }

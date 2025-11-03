@@ -1,3 +1,4 @@
+// Virtual DOM primitives used by the mini framework to describe UI trees.
 const TEXT_ELEMENT = 'TEXT_ELEMENT';
 
 export const createTextElement = (text) => ({
@@ -12,6 +13,7 @@ export const createTextElement = (text) => ({
 const isPrimitive = (value) =>
   typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
 
+// Flatten arbitrarily nested children while filtering invalid entries.
 const flatten = (children, output = []) => {
   children.forEach((child) => {
     if (Array.isArray(child)) {
@@ -28,6 +30,7 @@ const flatten = (children, output = []) => {
 };
 
 export const h = (type, props = {}, ...rawChildren) => {
+  // Normalize child nodes to consistent VNode objects.
   const children = flatten(rawChildren);
   const normalizedProps = { ...props, children };
 

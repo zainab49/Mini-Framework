@@ -1,3 +1,4 @@
+// Base class for stateful components rendered by the framework.
 export class Component {
   constructor(props = {}) {
     this.props = props;
@@ -50,6 +51,7 @@ export const createComponent = (definition) => {
     throw new Error('createComponent expects an object with a render(props, state, setState) function.');
   }
 
+  // Wrap a definition object in a Component subclass to share lifecycle/state helpers.
   return class extends Component {
     initialState() {
       if (typeof definition.initialState === 'function') {

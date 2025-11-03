@@ -1,6 +1,7 @@
 import { Component } from './component.js';
 import { h } from './vdom.js';
 
+// Client-side router utilities and components.
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 const trimSlashes = (value = '') => value.replace(/^\/+/, '').replace(/\/+$/, '');
@@ -18,6 +19,7 @@ const normalizeBase = (base = '/') => {
 
 const escapeRegex = (value) => value.replace(/([.+?^=!:${}()[\]|/\\])/g, '\\$1');
 
+// Convert a path pattern into a regexp matcher with named keys.
 const compilePath = (path) => {
   if (!path || path === '/') {
     return { regex: /^\/?$/, keys: [] };
@@ -85,6 +87,7 @@ const buildQueryString = (query = {}) => {
   return output;
 };
 
+// Split an href/hash into normalized pathname and query string pieces.
 const parseLocation = (input = '/') => {
   let raw = input;
   if (raw.startsWith('#')) {
@@ -111,6 +114,7 @@ const matchRoutes = (pathname, routes) => {
   return null;
 };
 
+// Ignore clicks that should fall back to the browser (new tab, modifiers, etc).
 const shouldHandleLink = (event) => {
   if (!event) return false;
   if (event.defaultPrevented) return false;
@@ -144,6 +148,7 @@ const normalizeRoute = (route) => {
 const supportsHistory = () =>
   typeof window !== 'undefined' && !!(window.history && typeof window.history.pushState === 'function');
 
+// Core router that tracks history state and notifies listeners on navigation.
 class MiniRouter {
   constructor({ routes = [], mode = 'history', base = '/' } = {}) {
     this.base = normalizeBase(base);
@@ -400,6 +405,7 @@ class MiniRouter {
 
 export const createRouter = (options = {}) => new MiniRouter(options);
 
+// Bridge the router into the component tree and rerender on route changes.
 export const createRouterView = (router, { fallback = null } = {}) => {
   if (!router) {
     throw new Error('createRouterView expects a router instance.');
@@ -447,6 +453,7 @@ export const createRouterView = (router, { fallback = null } = {}) => {
   };
 };
 
+// Produce a lightweight anchor component wired up to router navigation.
 export const createLinkComponent = (router) => {
   if (!router) {
     throw new Error('createLinkComponent expects a router instance.');

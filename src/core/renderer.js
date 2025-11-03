@@ -1,6 +1,7 @@
 import { h, createTextElement, TEXT_ELEMENT } from './vdom.js';
 import { eventManager } from './events.js';
 
+// Virtual DOM renderer responsible for diffing VNodes against the DOM.
 const containerState = new WeakMap();
 
 const isEvent = (propName) => /^on[A-Z]/.test(propName);
@@ -19,6 +20,7 @@ const normalizeChild = (child) => {
   return child;
 };
 
+// Diff two VNodes and keep the parent DOM subtree up to date.
 const reconcile = (parentDom, oldVNode, newVNode) => {
   if (!oldVNode) {
     const dom = createDom(newVNode, parentDom);
@@ -78,6 +80,7 @@ const updateElement = (parentDom, oldVNode, newVNode) => {
   return dom;
 };
 
+// Sync DOM properties, attributes, and events for the given element.
 const updateDomProperties = (dom, prevProps = {}, nextProps = {}) => {
   Object.keys(prevProps).forEach((name) => {
     if (isChildren(name) || isKey(name)) return;
@@ -133,6 +136,7 @@ const updateDomProperties = (dom, prevProps = {}, nextProps = {}) => {
   });
 };
 
+// Reconcile arrays of child VNodes with support for keyed diffing.
 const reconcileChildren = (dom, oldChildren, newChildren) => {
   const oldChildrenArray = ensureArray(oldChildren);
   const newChildrenArray = ensureArray(newChildren).map(normalizeChild);
@@ -187,6 +191,7 @@ const removeDom = (vnode) => {
   }
 };
 
+// Create a DOM node from a VNode and recursively mount its children.
 const createDom = (vnode, parentDom) => {
   if (typeof vnode.type === 'function') {
     return mountComponent(parentDom, vnode);
@@ -241,6 +246,7 @@ const mountComponent = (parentDom, vnode) => {
   return dom;
 };
 
+// Update a component VNode by re-rendering and reconciling its child tree.
 const updateComponent = (parentDom, oldVNode, newVNode) => {
   if (oldVNode.type.prototype && typeof oldVNode.type.prototype.render === 'function') {
     const instance = oldVNode.instance;

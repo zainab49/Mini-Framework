@@ -1,6 +1,7 @@
 import { Component } from './component.js';
 import { h } from './vdom.js';
 
+// Tiny reactive state container with connect-style bindings.
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 const freezeState = (state) => Object.freeze({ ...state });
@@ -31,6 +32,7 @@ const resolveNextState = (update, state, { replace = false } = {}) => {
   return state;
 };
 
+// Create a store with immutable state snapshots and subscription support.
 export const createStore = (initialState = {}, reducer) => {
   let state = freezeState(initialState);
   const listeners = new Set();
@@ -91,6 +93,7 @@ export const createStore = (initialState = {}, reducer) => {
   };
 };
 
+// Wrap action creators so they can access setState/getState/dispatch.
 export const createActions = (store, actions = {}) => {
   const bound = {};
 
@@ -113,6 +116,7 @@ export const createActions = (store, actions = {}) => {
   return bound;
 };
 
+// Higher-order component that maps store state/action creators into props.
 export const connect =
   (store, mapStateToProps = (state) => state, mapActionsToProps) =>
   (WrappedComponent) => {
@@ -170,6 +174,7 @@ export const connect =
     };
   };
 
+// Convenience wrapper that returns a connected functional component factory.
 export const bindComponentToStore = (store, component, mapStateToProps, mapActionsToProps) => {
   const connectorFactory = connect(store, mapStateToProps, mapActionsToProps);
   const Connected = connectorFactory(component);
