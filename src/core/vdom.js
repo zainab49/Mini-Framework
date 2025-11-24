@@ -1,3 +1,8 @@
+/* VDOM defines the primitive shape of nodes (`h`, TEXT_ELEMENT), flattens child
+ * arrays, and ensures everything renders as normalized VNode objects so the
+ * renderer can diff consistently without worrying about raw strings or holes. */
+
+
 // Virtual DOM primitives used by the mini framework to describe UI trees.
 const TEXT_ELEMENT = 'TEXT_ELEMENT';
 
@@ -10,6 +15,7 @@ export const createTextElement = (text) => ({
   dom: null,
 });
 
+// Check if a child is a renderable primitive.
 const isPrimitive = (value) =>
   typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
 
@@ -29,6 +35,7 @@ const flatten = (children, output = []) => {
   return output;
 };
 
+// Create a normalized VNode tree from tag/component and children.
 export const h = (type, props = {}, ...rawChildren) => {
   // Normalize child nodes to consistent VNode objects.
   const children = flatten(rawChildren);

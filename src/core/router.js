@@ -1,22 +1,29 @@
 import { Component } from './component.js';
 import { h } from './vdom.js';
 
+/* Router parses paths, matches route tables, and exposes lightweight view/link
+ * helpers. It keeps the URL in sync with virtual DOM renders, handling history
+ * mode or hash-based navigation with minimal bookkeeping. */
 // Client-side router utilities and components.
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
+// Remove leading/trailing slashes for consistent path handling.
 const trimSlashes = (value = '') => value.replace(/^\/+/, '').replace(/\/+$/, '');
 
+// Normalize arbitrary path strings into a rooted pathname.
 const normalizePathname = (value = '/') => {
   const trimmed = trimSlashes(value);
   return trimmed ? `/${trimmed}` : '/';
 };
 
+// Normalize a base path to a leading-slash form.
 const normalizeBase = (base = '/') => {
   if (!base) return '/';
   if (base === '/') return '/';
   return `/${trimSlashes(base)}`;
 };
 
+// Escape regexp special chars inside a path segment.
 const escapeRegex = (value) => value.replace(/([.+?^=!:${}()[\]|/\\])/g, '\\$1');
 
 // Convert a path pattern into a regexp matcher with named keys.
@@ -52,6 +59,7 @@ const compilePath = (path) => {
   return { regex, keys };
 };
 
+// Turn a query string into a plain object (supports repeated keys).
 const parseQuery = (queryString = '') => {
   const query = {};
   if (!queryString) return query;
@@ -69,6 +77,7 @@ const parseQuery = (queryString = '') => {
   return query;
 };
 
+// Convert a query object back into a query string.
 const buildQueryString = (query = {}) => {
   const params = new URLSearchParams();
   Object.entries(query).forEach(([key, value]) => {
@@ -88,6 +97,7 @@ const buildQueryString = (query = {}) => {
 };
 
 // Split an href/hash into normalized pathname and query string pieces.
+// Split a path/hash into pathname and query pieces.
 const parseLocation = (input = '/') => {
   let raw = input;
   if (raw.startsWith('#')) {
@@ -99,6 +109,7 @@ const parseLocation = (input = '/') => {
   return { pathname, queryString };
 };
 
+// Find the first route whose pattern matches a pathname.
 const matchRoutes = (pathname, routes) => {
   for (const route of routes) {
     const { regex, keys } = route.matcher;
@@ -150,6 +161,7 @@ const supportsHistory = () =>
 
 // Core router that tracks history state and notifies listeners on navigation.
 class MiniRouter {
+  // Build a router with route table, mode, and base path.
   constructor({ routes = [], mode = 'history', base = '/' } = {}) {
     this.base = normalizeBase(base);
     this.mode = mode === 'history' && supportsHistory() ? 'history' : 'hash';
@@ -163,6 +175,7 @@ class MiniRouter {
     routes.forEach((route) => this.add(route));
   }
 
+  // Add a new route definition.
   add(route) {
     const normalized = normalizeRoute(route);
     normalized.matcher = compilePath(normalized.path);
@@ -170,6 +183,7 @@ class MiniRouter {
     return this;
   }
 
+  // Begin listening to URL changes.
   start() {
     if (typeof window === 'undefined' || this.started) return this.current;
     this.started = true;
@@ -178,6 +192,7 @@ class MiniRouter {
     return this.updateFromLocation({ silent: true });
   }
 
+  // Stop listening to URL changes.
   stop() {
     if (typeof window === 'undefined' || !this.started) return;
     const eventName = this.mode === 'history' ? 'popstate' : 'hashchange';
@@ -185,6 +200,7 @@ class MiniRouter {
     this.started = false;
   }
 
+  // Subscribe to navigation changes (returns unsubscribe).
   subscribe(listener) {
     if (typeof listener !== 'function') return () => {};
     this.listeners.add(listener);
@@ -196,46 +212,52 @@ class MiniRouter {
     };
   }
 
+  // Read the current matched context.
   getCurrent() {
     return this.current;
   }
 
+  // Push a new location into history/hash.
   navigate(target, options = {}) {
     return this.changeLocation(target, { ...options, replace: false });
   }
 
+  // Replace the current history entry.
   replace(target, options = {}) {
     return this.changeLocation(target, { ...options, replace: true });
   }
 
+  // Go back one entry if possible.
   back() {
     if (typeof window !== 'undefined') {
       window.history.back();
     }
   }
 
+  // Go forward one entry if possible.
   forward() {
     if (typeof window !== 'undefined') {
       window.history.forward();
     }
   }
 
+  // Jump delta steps in history.
   go(delta) {
     if (typeof window !== 'undefined') {
       window.history.go(delta);
     }
   }
 
-  resolve(target) {
-    const normalizedTarget = this.normalizeTarget(target);
+  // Resolve a target into a match context without navigation.
+  const normalizedTarget = this.normalizeTarget(target);
     const fullPath = `${normalizedTarget.pathname}${
       normalizedTarget.queryString ? `?${normalizedTarget.queryString}` : ''
     }`;
     return this.match(fullPath, normalizedTarget.state);
   }
 
-  toHref(target, options = {}) {
-    const normalizedTarget = this.normalizeTarget(target, options);
+  // Build an href string for a target respecting mode/base.
+  const normalizedTarget = this.normalizeTarget(target, options);
     const path = this.applyBase(normalizedTarget.pathname);
     const search = normalizedTarget.queryString ? `?${normalizedTarget.queryString}` : '';
     if (this.mode === 'history') {
@@ -244,8 +266,8 @@ class MiniRouter {
     return `#${normalizedTarget.pathname}${search}`;
   }
 
-  link(target, options = {}) {
-    const href = this.toHref(target, options);
+  // Produce link props (href/onClick) for an anchor.
+  const href = this.toHref(target, options);
     return {
       href,
       onClick: (event) => {
@@ -256,8 +278,8 @@ class MiniRouter {
     };
   }
 
-  changeLocation(target, options = {}) {
-    const normalizedTarget = this.normalizeTarget(target, options);
+  // Core navigation handler (history or hash).
+  const normalizedTarget = this.normalizeTarget(target, options);
     this.pendingState = normalizedTarget.state;
 
     if (typeof window === 'undefined') {
@@ -289,20 +311,20 @@ class MiniRouter {
     return this.updateFromLocation({ state: normalizedTarget.state, silent: options.silent });
   }
 
-  handleLocationChange(event) {
-    const state = event?.state;
-    this.updateFromLocation({ state });
-  }
+  // Popstate/hashchange handler.
+  const state = event?.state;
+  this.updateFromLocation({ state });
+}
 
-  updateFromLocation({ state, silent } = {}) {
-    if (typeof window === 'undefined') return null;
+  // Read current URL and apply matching route.
+  if (typeof window === 'undefined') return null;
     const path = this.getLocationPath();
     const context = this.match(path, state);
     return this.applyContext(context, silent);
   }
 
-  getLocationPath() {
-    if (typeof window === 'undefined') return '/';
+  // Return the pathname+search based on mode/base.
+  if (typeof window === 'undefined') return '/';
     if (this.mode === 'history') {
       const { pathname, search } = window.location;
       const stripped = this.stripBase(pathname);
@@ -313,8 +335,8 @@ class MiniRouter {
     return hash ? hash.slice(1) : '/';
   }
 
-  match(path, state) {
-    const { pathname, queryString } = parseLocation(path);
+  // Compute the routing context for a path.
+  const { pathname, queryString } = parseLocation(path);
     const query = parseQuery(queryString);
     const matched = matchRoutes(pathname, this.routes);
     const fullPath = `${pathname}${queryString ? `?${queryString}` : ''}`;
@@ -338,8 +360,8 @@ class MiniRouter {
     return context;
   }
 
-  applyContext(context, silent = false) {
-    if (!context) return null;
+  // Update current context, firing hooks/listeners.
+  if (!context) return null;
     const previous = this.current;
     const routeChanged = previous?.route !== context.route || previous?.fullPath !== context.fullPath;
 
@@ -360,8 +382,8 @@ class MiniRouter {
     return context;
   }
 
-  stripBase(pathname) {
-    const normalized = normalizePathname(pathname);
+  // Remove configured base from a pathname.
+  const normalized = normalizePathname(pathname);
     if (this.base === '/' || !normalized.startsWith(this.base)) {
       return normalized;
     }
@@ -369,14 +391,14 @@ class MiniRouter {
     return normalizePathname(stripped);
   }
 
-  applyBase(pathname) {
-    if (this.base === '/') return pathname === '/' ? '/' : pathname;
+  // Prefix a pathname with the configured base.
+  if (this.base === '/') return pathname === '/' ? '/' : pathname;
     if (pathname === '/') return this.base;
     return `${this.base}${pathname}`;
   }
 
-  normalizeTarget(target, options = {}) {
-    let baseTarget = target;
+  // Normalize a navigation target into pathname/query/state.
+  let baseTarget = target;
     if (typeof target === 'function') {
       baseTarget = target(this.current);
     }

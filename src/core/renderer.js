@@ -1,18 +1,25 @@
 import { h, createTextElement, TEXT_ELEMENT } from './vdom.js';
 import { eventManager } from './events.js';
 
+/* Renderer owns the virtual DOM diff: it normalizes VNodes, mounts components,
+ * wires event props into the delegated event manager, and surgically updates
+ * the real DOM via keyed reconciliation so updates stay fast and predictable. */
 // Virtual DOM renderer responsible for diffing VNodes against the DOM.
 const containerState = new WeakMap();
 
+// Helpers to classify prop types.
 const isEvent = (propName) => /^on[A-Z]/.test(propName);
 const isStyle = (propName) => propName === 'style';
 const isChildren = (propName) => propName === 'children';
 const isKey = (propName) => propName === 'key';
 
+// Decide if a prop should be assigned as a property instead of an attribute.
 const shouldUseProperty = (dom, key, value) => key in dom && typeof value !== 'object';
 
+// Normalize possibly null/singleton child collections into arrays.
 const ensureArray = (value) => (Array.isArray(value) ? value : value ? [value] : []);
 
+// Ensure null/boolean children become empty text nodes for consistent diffing.
 const normalizeChild = (child) => {
   if (child === null || child === undefined || child === false || child === true) {
     return createTextElement('');
@@ -55,6 +62,7 @@ const reconcile = (parentDom, oldVNode, newVNode) => {
   return updateElement(parentDom, oldVNode, newVNode);
 };
 
+// Decide if a DOM node needs to be fully replaced (type changed).
 const shouldReplaceNode = (oldVNode, newVNode) => {
   if (oldVNode.type !== newVNode.type) return true;
 
@@ -65,6 +73,7 @@ const shouldReplaceNode = (oldVNode, newVNode) => {
   return false;
 };
 
+// Update an existing text node if its value changed.
 const updateTextNode = (oldVNode, newVNode) => {
   const dom = (newVNode.dom = oldVNode.dom);
   if (oldVNode.props.nodeValue !== newVNode.props.nodeValue) {
@@ -73,6 +82,7 @@ const updateTextNode = (oldVNode, newVNode) => {
   return dom;
 };
 
+// Update a DOM element: sync props then reconcile its children.
 const updateElement = (parentDom, oldVNode, newVNode) => {
   const dom = (newVNode.dom = oldVNode.dom);
   updateDomProperties(dom, oldVNode.props, newVNode.props);
@@ -176,6 +186,7 @@ const reconcileChildren = (dom, oldChildren, newChildren) => {
   oldWithoutKey.forEach((child) => removeDom(child));
 };
 
+// Remove a VNode subtree, disposing components along the way.
 const removeDom = (vnode) => {
   if (!vnode) return;
   if (typeof vnode.type === 'function') {
@@ -192,6 +203,7 @@ const removeDom = (vnode) => {
 };
 
 // Create a DOM node from a VNode and recursively mount its children.
+// Create a real DOM node from a VNode (elements, text, or components).
 const createDom = (vnode, parentDom) => {
   if (typeof vnode.type === 'function') {
     return mountComponent(parentDom, vnode);
@@ -217,6 +229,7 @@ const createDom = (vnode, parentDom) => {
   return dom;
 };
 
+// Instantiate a class/function component and mount its rendered tree.
 const mountComponent = (parentDom, vnode) => {
   const { type, props } = vnode;
   if (type.prototype && typeof type.prototype.render === 'function') {
@@ -247,6 +260,7 @@ const mountComponent = (parentDom, vnode) => {
 };
 
 // Update a component VNode by re-rendering and reconciling its child tree.
+// Re-render an existing component instance and reconcile its subtree.
 const updateComponent = (parentDom, oldVNode, newVNode) => {
   if (oldVNode.type.prototype && typeof oldVNode.type.prototype.render === 'function') {
     const instance = oldVNode.instance;
@@ -272,6 +286,7 @@ const updateComponent = (parentDom, oldVNode, newVNode) => {
   return childDom;
 };
 
+// Coerce primitives/arrays into proper VNode objects.
 const normalizeVNode = (node) => {
   if (node && node.type) return node;
   if (node === null || node === undefined || node === false || node === true) {
@@ -292,6 +307,7 @@ const normalizeVNode = (node) => {
   return node;
 };
 
+// Walk up to find the root container for a VNode.
 const findContainerForVNode = (vnode) => {
   let current = vnode;
   while (current && current.parent) {
@@ -300,12 +316,14 @@ const findContainerForVNode = (vnode) => {
   return current?.rootContainer || null;
 };
 
+// Re-render the last vnode into a container (used by setState).
 const rerender = (container) => {
   const state = containerState.get(container);
   if (!state) return;
   render(state.vnode, container);
 };
 
+// Public render entry: mount or diff the given vnode into a container.
 export const render = (vnode, container) => {
   if (!container) {
     throw new Error('Render target container is required.');
@@ -332,6 +350,7 @@ export const render = (vnode, container) => {
   return dom;
 };
 
+// Link parent/root metadata so children know their container during diffing.
 const linkParents = (vnode, parent, rootContainer) => {
   if (!vnode) return;
   vnode.parent = parent;
@@ -350,6 +369,7 @@ const linkParents = (vnode, parent, rootContainer) => {
   }
 };
 
+// Small helper to mount a component into a selector or element.
 export const createApp = (component) => {
   return {
     mount(target) {

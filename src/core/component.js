@@ -1,3 +1,7 @@
+/* Component is the tiny base class for stateful UI: it tracks props/state,
+ * exposes setState/forceUpdate hooks that notify the renderer via an injected
+ * updater, and gives subclassers a predictable lifecycle entry point through
+ * initialState and dispose. */
 // Base class for stateful components rendered by the framework.
 export class Component {
   constructor(props = {}) {
@@ -12,10 +16,12 @@ export class Component {
     return {};
   }
 
+  // Injected by the renderer so setState can trigger a rerender.
   setUpdater(updater) {
     this.__updater = updater;
   }
 
+  // Merge partial state (or updater fn) then schedule a render.
   setState(partial) {
     const patch =
       typeof partial === 'function' ? partial({ ...this.state }, this.props) : partial;
@@ -27,10 +33,12 @@ export class Component {
     this.scheduleUpdate();
   }
 
+  // Force a render without changing state.
   forceUpdate() {
     this.scheduleUpdate();
   }
 
+  // Ask the renderer to queue a rerender if possible.
   scheduleUpdate() {
     if (typeof this.__updater === 'function') {
       this.__updater();
@@ -46,6 +54,7 @@ export class Component {
   }
 }
 
+// Wrap a plain object definition in a Component subclass.
 export const createComponent = (definition) => {
   if (!definition || typeof definition.render !== 'function') {
     throw new Error('createComponent expects an object with a render(props, state, setState) function.');

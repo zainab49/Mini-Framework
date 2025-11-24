@@ -1,11 +1,15 @@
 import { Component } from './component.js';
 import { h } from './vdom.js';
 
+/* Store provides a tiny immutable-ish state container with subscriptions,
+ * action helpers, and connect/bind utilities so components receive scoped
+ * props when relevant state slices change, avoiding manual listener wiring. */
 // Tiny reactive state container with connect-style bindings.
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 const freezeState = (state) => Object.freeze({ ...state });
 
+// Shallow equality check used to avoid unnecessary updates.
 const shallowEqual = (a, b) => {
   if (a === b) return true;
   if (!isObject(a) || !isObject(b)) return false;
@@ -15,6 +19,7 @@ const shallowEqual = (a, b) => {
   return aKeys.every((key) => Object.is(a[key], b[key]));
 };
 
+// Resolve the next state from a value or updater, optionally replacing.
 const resolveNextState = (update, state, { replace = false } = {}) => {
   if (typeof update === 'function') {
     const result = update(state);
@@ -37,10 +42,12 @@ export const createStore = (initialState = {}, reducer) => {
   let state = freezeState(initialState);
   const listeners = new Set();
 
+  // Notify subscribers with the latest state snapshot.
   const notify = () => {
     listeners.forEach((listener) => listener(state));
   };
 
+  // Core state update: accepts updater fn, partial object, or reducer result.
   const setState = (update, options = {}) => {
     const nextState = resolveNextState(update, state, options);
     if (nextState === undefined) {
@@ -59,6 +66,7 @@ export const createStore = (initialState = {}, reducer) => {
     return state;
   };
 
+  // Dispatch supports thunks, reducer events, or plain object patches.
   const dispatch = (action) => {
     if (typeof action === 'function') {
       return action(dispatch, getState);
@@ -76,8 +84,10 @@ export const createStore = (initialState = {}, reducer) => {
     throw new Error('Dispatch expects a function action, a reducer, or a partial state object.');
   };
 
+  // Read the current immutable snapshot.
   const getState = () => state;
 
+  // Subscribe to state changes; returns an unsubscribe fn.
   const subscribe = (listener) => {
     listeners.add(listener);
     return () => {
@@ -97,6 +107,7 @@ export const createStore = (initialState = {}, reducer) => {
 export const createActions = (store, actions = {}) => {
   const bound = {};
 
+  // Wrap each action creator to auto-inject store helpers.
   Object.keys(actions).forEach((key) => {
     const creator = actions[key];
     if (typeof creator !== 'function') return;
