@@ -1,0 +1,445 @@
+﻿:root {
+  --blush: #f79495;
+  --butter: #fbeecc;
+  --sky: #cce7fb;
+  --lilac: #b8a8e6;
+  --ink: #2e2a32;
+  --muted: #5e566a;
+  --paper: #fff9f3;
+  --surface: rgba(255, 255, 255, 0.92);
+  --radius: 18px;
+  --shadow: 0 14px 45px rgba(46, 42, 50, 0.14), 0 10px 18px rgba(46, 42, 50, 0.08);
+  --glow: 0 12px 34px rgba(184, 168, 230, 0.4);
+  --fast: 180ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: linear-gradient(180deg, var(--blush) 0%, var(--butter) 35%, var(--sky) 70%, var(--lilac) 100%);
+  color: var(--ink);
+  display: flex;
+  justify-content: center;
+  padding: 52px 16px 36px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -140px;
+  background: radial-gradient(120px 120px at 12% 18%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(140px 140px at 86% 14%, rgba(255, 255, 255, 0.36), transparent),
+    radial-gradient(160px 160px at 72% 78%, rgba(255, 255, 255, 0.34), transparent);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  width: min(780px, 100%);
+  position: relative;
+  z-index: 1;
+}
+
+.todoapp {
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(46, 42, 50, 0.1);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform var(--fast) ease, box-shadow var(--fast) ease;
+}
+
+.todoapp:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow), 0 10px 28px rgba(247, 148, 149, 0.18);
+}
+
+.header {
+  background: linear-gradient(135deg, rgba(247, 148, 149, 0.94), rgba(184, 168, 230, 0.94));
+  padding: 28px 32px 20px;
+  color: #ffffff;
+  position: relative;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.header::after {
+  content: "Today";
+  display: inline-flex;
+  padding: 6px 12px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.new-todo {
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  color: var(--ink);
+  transition: border-color var(--fast) ease, box-shadow var(--fast) ease, transform var(--fast) ease;
+}
+
+.new-todo::placeholder {
+  color: rgba(46, 42, 50, 0.55);
+}
+
+.new-todo:focus {
+  outline: none;
+  border-color: var(--lilac);
+  box-shadow: 0 0 0 4px rgba(184, 168, 230, 0.25);
+  transform: translateY(-1px);
+}
+
+.main {
+  padding: 16px 32px 10px;
+  background: linear-gradient(180deg, rgba(251, 238, 204, 0.92), rgba(204, 231, 251, 0.9));
+}
+
+.main > input.toggle-all,
+.main > label[for="toggle-all"] {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+#toggle-all.toggle-all {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 6px;
+  border: 2px solid var(--lilac);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  transition: transform var(--fast) ease, box-shadow var(--fast) ease, border-color var(--fast) ease, background var(--fast) ease;
+}
+
+#toggle-all.toggle-all:checked {
+  background: var(--lilac);
+  border-color: var(--lilac);
+  box-shadow: var(--glow);
+}
+
+#toggle-all.toggle-all:checked::after {
+  content: "\2713";
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.main > label[for="toggle-all"] {
+  font-size: 13px;
+  letter-spacing: 0.35px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.todo-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.todo-list li {
+  position: relative;
+  background: linear-gradient(145deg, #ffffff, var(--paper));
+  border: 1px solid rgba(46, 42, 50, 0.08);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 12px 24px rgba(46, 42, 50, 0.08);
+  overflow: hidden;
+  transition: transform var(--fast) ease, box-shadow var(--fast) ease, border-color var(--fast) ease;
+  isolation: isolate;
+}
+
+.todo-list li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(247, 148, 149, 0.07), rgba(184, 168, 230, 0.07));
+  opacity: 0;
+  transition: opacity var(--fast) ease;
+  z-index: -1;
+}
+
+.todo-list li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(180deg, var(--blush), var(--lilac));
+  opacity: 0.65;
+}
+
+.todo-list li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(46, 42, 50, 0.12);
+  border-color: rgba(46, 42, 50, 0.12);
+}
+
+.todo-list li:hover::before {
+  opacity: 1;
+}
+
+.todo-list li .edit {
+  display: none;
+}
+
+.todo-list li.editing {
+  grid-template-columns: 1fr;
+  padding: 10px 12px;
+  background: rgba(204, 231, 251, 0.28);
+  box-shadow: 0 10px 20px rgba(204, 231, 251, 0.5);
+}
+
+.todo-list li.editing .view {
+  display: none;
+}
+
+.todo-list li.editing .edit {
+  display: block;
+}
+
+.view label {
+  font-size: 16px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color var(--fast) ease;
+}
+
+.completed .view label {
+  color: rgba(46, 42, 50, 0.45);
+  text-decoration: line-through;
+}
+
+.toggle {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 2px solid var(--lilac);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform var(--fast) ease, box-shadow var(--fast) ease, border-color var(--fast) ease, background var(--fast) ease;
+}
+
+.toggle:checked {
+  background: var(--lilac);
+  border-color: var(--lilac);
+  box-shadow: var(--glow);
+}
+
+.toggle:checked::after {
+  content: "\2713";
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(184, 168, 230, 0.3);
+}
+
+.destroy {
+  background: transparent;
+  border: none;
+  color: rgba(46, 42, 50, 0.6);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 10px;
+  transition: color var(--fast) ease, transform var(--fast) ease, background-color var(--fast) ease;
+}
+
+.destroy::before {
+  content: "\00d7";
+  display: block;
+  line-height: 1;
+}
+
+.destroy:hover {
+  color: #e15b6a;
+  transform: translateY(-1px);
+  background: rgba(247, 148, 149, 0.12);
+}
+
+.destroy:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(247, 148, 149, 0.3);
+}
+
+.edit {
+  width: 100%;
+  padding: 14px 15px;
+  border-radius: 12px;
+  border: 1px solid rgba(46, 42, 50, 0.12);
+  font-size: 15px;
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px rgba(46, 42, 50, 0.05);
+  background: #ffffff;
+  transition: border-color var(--fast) ease, box-shadow var(--fast) ease;
+}
+
+.edit:focus {
+  outline: none;
+  border-color: var(--lilac);
+  box-shadow: 0 0 0 3px rgba(184, 168, 230, 0.23);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px 22px;
+  background: linear-gradient(180deg, rgba(204, 231, 251, 0.9), rgba(184, 168, 230, 0.92));
+  color: var(--ink);
+}
+
+.footer[hidden] {
+  display: none;
+}
+
+.todo-count {
+  font-weight: 600;
+  letter-spacing: 0.25px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.todo-count strong {
+  font-weight: 800;
+}
+
+.filters {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 10px;
+}
+
+.filters a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(46, 42, 50, 0.08);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  transition: background var(--fast) ease, transform var(--fast) ease, border-color var(--fast) ease, box-shadow var(--fast) ease;
+}
+
+.filters a:hover {
+  transform: translateY(-1px);
+  border-color: rgba(46, 42, 50, 0.16);
+  box-shadow: 0 10px 18px rgba(46, 42, 50, 0.12);
+}
+
+.filters .selected {
+  background: linear-gradient(135deg, var(--blush), var(--lilac));
+  color: #ffffff;
+  border-color: rgba(46, 42, 50, 0.16);
+  box-shadow: 0 10px 20px rgba(247, 148, 149, 0.28);
+}
+
+.clear-completed {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(46, 42, 50, 0.12);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(204, 231, 251, 0.9));
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  transition: box-shadow var(--fast) ease, transform var(--fast) ease, border-color var(--fast) ease, background var(--fast) ease;
+}
+
+.clear-completed:hover {
+  box-shadow: 0 12px 22px rgba(46, 42, 50, 0.12);
+  transform: translateY(-1px);
+  border-color: rgba(46, 42, 50, 0.18);
+}
+
+.clear-completed:active {
+  transform: translateY(0);
+}
+
+.info {
+  text-align: center;
+  margin-top: 18px;
+  color: rgba(46, 42, 50, 0.7);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.info a {
+  color: inherit;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 32px 12px 24px;
+  }
+
+  .main,
+  .header {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .todo-list li {
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+  }
+
+  .destroy {
+    position: absolute;
+    right: 12px;
+  }
+}
