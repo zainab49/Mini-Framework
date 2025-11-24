@@ -221,6 +221,13 @@ body::before {
   display: none;
 }
 
+.view {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
 .todo-list li.editing {
   grid-template-columns: 1fr;
   padding: 10px 12px;
@@ -288,6 +295,7 @@ body::before {
   padding: 4px 6px;
   border-radius: 10px;
   transition: color var(--fast) ease, transform var(--fast) ease, background-color var(--fast) ease;
+  justify-self: end;
 }
 
 .destroy::before {
@@ -436,10 +444,5 @@ body::before {
   .todo-list li {
     grid-template-columns: auto 1fr;
     gap: 10px;
-  }
-
-  .destroy {
-    position: absolute;
-    right: 12px;
   }
 }

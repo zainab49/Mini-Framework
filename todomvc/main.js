@@ -131,6 +131,11 @@ class TodoItem extends Component {
   };
 
   handleDoubleClick = (event) => {
+    const target = event.target;
+    if (target?.closest('.toggle') || target?.closest('.destroy')) {
+      return;
+    }
+
     const currentValue = this.props.todo.title;
     this.props.startEditing(this.props.todo.id);
     this.setState({ draft: currentValue });
@@ -184,7 +189,7 @@ class TodoItem extends Component {
 
     return h(
       'li',
-      { className },
+      { className, onDblClick: this.handleDoubleClick },
       h(
         'div',
         { className: 'view' },
@@ -194,7 +199,7 @@ class TodoItem extends Component {
           checked: todo.completed,
           onChange: this.handleToggle,
         }),
-        h('label', { onDoubleClick: this.handleDoubleClick }, todo.title),
+        h('label', {}, todo.title),
         h('button', { className: 'destroy', onClick: this.handleDestroy })
       ),
       h('input', {
