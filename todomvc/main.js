@@ -1,3 +1,9 @@
+// Import core primitives from the mini framework:
+// - h: virtual DOM factory
+// - Component: stateful class base
+// - createStore/createActions/connect: state container + bindings
+// - createRouter/createRouterView/createLinkComponent: client-side routing
+// - createApp: mount helper
 import {
   h,
   createApp,
@@ -16,6 +22,7 @@ const FILTERS = {
   completed: (todo) => todo.completed,
 };
 
+// Store keeps todos + editing state; actions below mutate it.
 const store = createStore({
   todos: [],
   editingId: null,
@@ -26,6 +33,7 @@ let router;
 let Link;
 let RouterView;
 
+// Action creators (wrapped with createActions) mutate store via setState.
 const actions = createActions(store, {
   addTodo: (title) => (setState, getState) => {
     const trimmed = title.trim();
@@ -88,6 +96,7 @@ const actions = createActions(store, {
   },
 });
 
+// Component: controlled input that adds new todos on Enter.
 class NewTodoInput extends Component {
   initialState() {
     return { text: '' };
@@ -117,6 +126,7 @@ class NewTodoInput extends Component {
   }
 }
 
+// Component: single todo row with toggle/edit/delete logic.
 class TodoItem extends Component {
   initialState() {
     return { draft: this.props.todo.title };
@@ -214,6 +224,7 @@ class TodoItem extends Component {
   }
 }
 
+// Functional component: renders the list of TodoItem components.
 const TodoList = ({
   todos,
   editingId,
@@ -240,6 +251,7 @@ const TodoList = ({
     )
   );
 
+// Functional component: footer with counts, filters, and clear button.
 const TodoFooter = ({ remaining, hasCompleted, clearCompleted, filter, hidden }) =>
   h(
     'footer',
@@ -281,6 +293,7 @@ const TodoFooter = ({ remaining, hasCompleted, clearCompleted, filter, hidden })
       : null
   );
 
+// Main view component: composes input, list, footer, and toggle-all.
 const TodoAppView = ({
   todos,
   editingId,
@@ -342,6 +355,7 @@ const TodoAppView = ({
   );
 };
 
+// Map store + router state into props for the connected app component.
 const mapStateToProps = (state) => {
   const route = router?.getCurrent();
   let filter = 'all';
@@ -354,6 +368,7 @@ const mapStateToProps = (state) => {
   };
 };
 
+// Connect binds store state/actions into the TodoApp view component.
 const TodoApp = connect(
   store,
   mapStateToProps,
@@ -362,6 +377,7 @@ const TodoApp = connect(
   })
 )(TodoAppView);
 
+// Router provides hash-based filters (/active, /completed).
 router = createRouter({
   mode: 'hash',
   routes: [
@@ -371,9 +387,11 @@ router = createRouter({
   ],
 });
 
+// Framework router helpers: view renders matched component; Link builds <a>.
 RouterView = createRouterView(router);
 Link = createLinkComponent(router);
 
+// Root wraps router view so createApp can mount it.
 const Root = () => h(RouterView);
 
 router.start();
