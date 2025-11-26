@@ -249,7 +249,8 @@ class MiniRouter {
   }
 
   // Resolve a target into a match context without navigation.
-  const normalizedTarget = this.normalizeTarget(target);
+  resolve(target) {
+    const normalizedTarget = this.normalizeTarget(target);
     const fullPath = `${normalizedTarget.pathname}${
       normalizedTarget.queryString ? `?${normalizedTarget.queryString}` : ''
     }`;
@@ -257,7 +258,8 @@ class MiniRouter {
   }
 
   // Build an href string for a target respecting mode/base.
-  const normalizedTarget = this.normalizeTarget(target, options);
+  toHref(target, options = {}) {
+    const normalizedTarget = this.normalizeTarget(target, options);
     const path = this.applyBase(normalizedTarget.pathname);
     const search = normalizedTarget.queryString ? `?${normalizedTarget.queryString}` : '';
     if (this.mode === 'history') {
@@ -267,7 +269,8 @@ class MiniRouter {
   }
 
   // Produce link props (href/onClick) for an anchor.
-  const href = this.toHref(target, options);
+  link(target, options = {}) {
+    const href = this.toHref(target, options);
     return {
       href,
       onClick: (event) => {
@@ -279,7 +282,8 @@ class MiniRouter {
   }
 
   // Core navigation handler (history or hash).
-  const normalizedTarget = this.normalizeTarget(target, options);
+  changeLocation(target, options = {}) {
+    const normalizedTarget = this.normalizeTarget(target, options);
     this.pendingState = normalizedTarget.state;
 
     if (typeof window === 'undefined') {
@@ -312,19 +316,22 @@ class MiniRouter {
   }
 
   // Popstate/hashchange handler.
-  const state = event?.state;
-  this.updateFromLocation({ state });
-}
+  handleLocationChange(event) {
+    const state = event?.state;
+    this.updateFromLocation({ state });
+  }
 
   // Read current URL and apply matching route.
-  if (typeof window === 'undefined') return null;
+  updateFromLocation({ state = null, silent = false } = {}) {
+    if (typeof window === 'undefined') return null;
     const path = this.getLocationPath();
     const context = this.match(path, state);
     return this.applyContext(context, silent);
   }
 
   // Return the pathname+search based on mode/base.
-  if (typeof window === 'undefined') return '/';
+  getLocationPath() {
+    if (typeof window === 'undefined') return '/';
     if (this.mode === 'history') {
       const { pathname, search } = window.location;
       const stripped = this.stripBase(pathname);
@@ -336,7 +343,8 @@ class MiniRouter {
   }
 
   // Compute the routing context for a path.
-  const { pathname, queryString } = parseLocation(path);
+  match(path, state = null) {
+    const { pathname, queryString } = parseLocation(path);
     const query = parseQuery(queryString);
     const matched = matchRoutes(pathname, this.routes);
     const fullPath = `${pathname}${queryString ? `?${queryString}` : ''}`;
@@ -361,7 +369,8 @@ class MiniRouter {
   }
 
   // Update current context, firing hooks/listeners.
-  if (!context) return null;
+  applyContext(context, silent = false) {
+    if (!context) return null;
     const previous = this.current;
     const routeChanged = previous?.route !== context.route || previous?.fullPath !== context.fullPath;
 
@@ -383,7 +392,8 @@ class MiniRouter {
   }
 
   // Remove configured base from a pathname.
-  const normalized = normalizePathname(pathname);
+  stripBase(pathname) {
+    const normalized = normalizePathname(pathname);
     if (this.base === '/' || !normalized.startsWith(this.base)) {
       return normalized;
     }
@@ -392,13 +402,15 @@ class MiniRouter {
   }
 
   // Prefix a pathname with the configured base.
-  if (this.base === '/') return pathname === '/' ? '/' : pathname;
+  applyBase(pathname) {
+    if (this.base === '/') return pathname === '/' ? '/' : pathname;
     if (pathname === '/') return this.base;
     return `${this.base}${pathname}`;
   }
 
   // Normalize a navigation target into pathname/query/state.
-  let baseTarget = target;
+  normalizeTarget(target, options = {}) {
+    let baseTarget = target;
     if (typeof target === 'function') {
       baseTarget = target(this.current);
     }
