@@ -41,6 +41,10 @@ Opening `index.html` directly from the filesystem works as well, but history-mod
 
 For the TodoMVC sample, visit `http://localhost:8080/todomvc/index.html`.
 
+## Screenshot
+
+![TodoMVC built with mini-framework](./Screenshot.png)
+
 ## Core concepts
 
 - **Virtual DOM** (`src/core/vdom.js`): `h(type, props, ...children)` creates lightweight virtual nodes. The renderer diffs the previous and next trees and mutates the real DOM minimally.
